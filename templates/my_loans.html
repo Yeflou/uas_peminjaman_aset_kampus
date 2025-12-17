@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Peminjaman Saya</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        .nav { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .status-terlambat { color: red; font-weight: bold; }
+        .status-kembali { color: green; }
+        .btn-kembali { background-color: orange; color: white; border: none; padding: 5px 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/dashboard">⬅ Kembali ke Dashboard</a> | 
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <h1>📋 Riwayat Peminjaman Saya</h1>
+
+    <table id="loanTable">
+        <thead>
+            <tr>
+                <th>Barang</th>
+                <th>Tanggal Pinjam</th>
+                <th>Batas Kembali</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <script>
+        // Cek Token dulu
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+
+        async function loadLoans() {
+            const response = await fetch('/api/my-loans', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const result = await response.json();
+            const tableBody = document.querySelector('#loanTable tbody');
+            
+            result.data.forEach(loan => {
+                // Notifikasi visual jika terlambat
+                let statusClass = '';
+                if (loan.status === 'terlambat') statusClass = 'status-terlambat';
+                if (loan.status === 'kembali') statusClass = 'status-kembali';
+
+                // Tombol kembalikan hanya muncul jika status masih 'dipinjam'
+                let actionBtn = '';
+                if (loan.status === 'dipinjam' || loan.status === 'terlambat') {
+                    actionBtn = `<button class="btn-kembali" onclick="returnItem('${loan.ID}')">Kembalikan</button>`;
+                }
+
+                // Format tanggal sederhana
+                const borrowDate = new Date(loan.borrow_date).toLocaleDateString();
+                const returnDate = new Date(loan.return_date).toLocaleDateString();
+
+                const row = `<tr>
+                    <td>${loan.asset.name}</td>
+                    <td>${borrowDate}</td>
+                    <td>${returnDate}</td>
+                    <td class="${statusClass}">${loan.status.toUpperCase()}</td>
+                    <td>${actionBtn}</td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        async function returnItem(id) {
+            if(!confirm("Kembalikan barang ini?")) return;
+
+            const response = await fetch('/api/return/' + id, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            if (response.ok) {
+                alert("Barang berhasil dikembalikan!");
+                location.reload();
+            } else {
+                alert("Gagal mengembalikan.");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+
+        loadLoans();
+    </script>
+</body>
+</html>
