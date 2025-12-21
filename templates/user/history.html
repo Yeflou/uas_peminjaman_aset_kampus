@@ -1,0 +1,55 @@
+{{template "header" .}}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-history"></i> Riwayat Peminjaman Saya</h2>
+            <div>
+                <button class="btn btn-outline-primary me-2" onclick="showNotifications()">
+                    <i class="fas fa-bell"></i> Notifikasi (<span id="notifCount">0</span>)
+                </button>
+                <a href="/dashboard" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped" id="loanTable">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-box"></i> Barang</th>
+                                <th><i class="fas fa-calendar-plus"></i> Tanggal Pinjam</th>
+                                <th><i class="fas fa-calendar-times"></i> Batas Kembali</th>
+                                <th><i class="fas fa-info-circle"></i> Status</th>
+                                <th><i class="fas fa-cogs"></i> Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-bell"></i> Notifikasi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="notifList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{{template "footer" .}}

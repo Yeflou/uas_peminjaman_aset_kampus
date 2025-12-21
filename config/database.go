@@ -23,7 +23,7 @@ func ConnectDatabase() {
 	}
 
 	// Auto Migrate
-	err = database.AutoMigrate(&models.User{}, &models.Asset{}, &models.Loan{})
+	err = database.AutoMigrate(&models.User{}, &models.Asset{}, &models.Loan{}, &models.Notification{})
 	if err != nil {
 		log.Fatal("Gagal migrasi database:", err)
 	}

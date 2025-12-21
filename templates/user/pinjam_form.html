@@ -1,0 +1,42 @@
+{{template "header" .}}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-hand-holding"></i> Form Peminjaman Barang</h4>
+            </div>
+            <div class="card-body">
+                <form id="pinjamForm">
+                    <div class="mb-3">
+                        <label for="assetSelect" class="form-label">Pilih Barang</label>
+                        <select class="form-control" id="assetSelect" required>
+                            <option value="">Pilih Barang yang Ingin Dipinjam</option>
+                            <!-- Options akan diisi oleh JavaScript -->
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="days" class="form-label">Lama Peminjaman (hari)</label>
+                        <input type="number" class="form-control" id="days" min="1" max="30" required>
+                        <div class="form-text">Maksimal 30 hari peminjaman</div>
+                    </div>
+                    <div class="mb-3" id="selectedAssetInfo" style="display: none;">
+                        <div class="alert alert-info">
+                            <h6>Informasi Barang:</h6>
+                            <p id="assetInfo"></p>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Ajukan Peminjaman
+                    </button>
+                    <a href="/dashboard" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{{template "footer" .}}

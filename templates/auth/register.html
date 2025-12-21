@@ -1,0 +1,21 @@
+{{ define "auth/register.html" }}
+
+{{template "header" .}}
+
+<div class="auth-container">
+    <div class="auth-box">
+        <h2>Daftar Akun</h2>
+        <form class="auth-form">
+            <input type="text" id="username" placeholder="Username Baru" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" onclick="handleRegister(event)">Daftar</button>
+        </form>
+        <div class="auth-links">
+            <p><a href="/login">Sudah punya akun? Login</a></p>
+        </div>
+    </div>
+</div>
+
+{{template "footer" .}}
+
+{{ end }}

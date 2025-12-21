@@ -5,21 +5,6 @@ import (
 	"gorm.io/gorm"
 )
 
-type User struct {
-	gorm.Model
-	Username string `gorm:"unique;not null" json:"username"`
-	Password string `gorm:"not null" json:"password"`
-	Role     string `gorm:"default:'mahasiswa'" json:"role"`
-}
-
-type Asset struct {
-	gorm.Model
-	Name       string `json:"name"`
-	Category   string `json:"category"`
-	TotalStock int    `json:"total_stock"`
-	Available  int    `json:"available"`
-}
-
 type Loan struct {
 	gorm.Model
 	UserID       uint       `json:"user_id"`
@@ -30,4 +15,15 @@ type Loan struct {
 	ReturnDate   time.Time  `json:"return_date"`
 	ActualReturn *time.Time `json:"actual_return"`
 	Status       string     `gorm:"default:'dipinjam'" json:"status"`
+}
+
+type Notification struct {
+	gorm.Model
+	UserID    uint      `json:"user_id"`
+	User      User      `gorm:"foreignKey:UserID" json:"user"`
+	Title     string    `json:"title"`
+	Message   string    `json:"message"`
+	Type      string    `json:"type"` // overdue, reminder, system
+	IsRead    bool      `gorm:"default:false" json:"is_read"`
+	ReadAt    *time.Time `json:"read_at"`
 }

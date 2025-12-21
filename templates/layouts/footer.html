@@ -1,0 +1,22 @@
+{{define "footer"}}
+    {{if not (or (eq .Title "Login") (eq .Title "Register"))}}
+    </div>
+    {{end}}
+    <footer class="bg-light text-center text-muted mt-5 py-3">
+        <div class="container">
+            <p>&copy; 2024 Sistem Peminjaman Aset Kampus. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/script.js"></script>
+    <script>
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>
+{{end}}

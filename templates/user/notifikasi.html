@@ -1,0 +1,120 @@
+{{template "header" .}}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4><i class="fas fa-bell"></i> Notifikasi</h4>
+                <button class="btn btn-sm btn-outline-primary" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double"></i> Tandai Semua Dibaca
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="notificationsList">
+                    <!-- Notifications will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadNotifications() {
+    try {
+        const response = await fetch('/api/notifications', {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        });
+
+        const result = await response.json();
+        const notifications = result.data;
+
+        const container = document.getElementById('notificationsList');
+
+        if (notifications.length === 0) {
+            container.innerHTML = `
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-bell-slash fa-3x mb-3"></i>
+                    <h5>Tidak ada notifikasi</h5>
+                    <p>Semua notifikasi Anda sudah dibaca</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = '';
+        notifications.forEach(notification => {
+            const notificationElement = document.createElement('div');
+            notificationElement.className = `alert alert-${getNotificationClass(notification.Type)} ${notification.IsRead ? '' : 'border-start border-4'}`;
+            notificationElement.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <h6 class="alert-heading mb-2">
+                            <i class="${getNotificationIcon(notification.Type)}"></i>
+                            ${notification.Title}
+                        </h6>
+                        <p class="mb-2">${notification.Message}</p>
+                        <small class="text-muted">
+                            ${new Date(notification.CreatedAt).toLocaleString('id-ID')}
+                        </small>
+                    </div>
+                    ${!notification.IsRead ? `
+                        <button class="btn btn-sm btn-outline-primary ms-3" onclick="markAsRead(${notification.ID})">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            container.appendChild(notificationElement);
+        });
+    } catch (error) {
+        console.error('Error loading notifications:', error);
+    }
+}
+
+function getNotificationClass(type) {
+    switch(type) {
+        case 'overdue': return 'danger';
+        case 'reminder': return 'warning';
+        case 'system': return 'info';
+        default: return 'secondary';
+    }
+}
+
+function getNotificationIcon(type) {
+    switch(type) {
+        case 'overdue': return 'fas fa-exclamation-triangle';
+        case 'reminder': return 'fas fa-clock';
+        case 'system': return 'fas fa-info-circle';
+        default: return 'fas fa-bell';
+    }
+}
+
+async function markAsRead(notificationId) {
+    try {
+        const response = await fetch(`/api/notifications/${notificationId}/read`, {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        });
+
+        if (response.ok) {
+            loadNotifications();
+        }
+    } catch (error) {
+        console.error('Error marking notification as read:', error);
+    }
+}
+
+async function markAllAsRead() {
+    // This would require a new endpoint to mark all as read
+    alert('Fitur tandai semua dibaca akan diimplementasikan');
+}
+
+// Load notifications when page loads
+document.addEventListener('DOMContentLoaded', loadNotifications);
+</script>
+
+{{template "footer" .}}

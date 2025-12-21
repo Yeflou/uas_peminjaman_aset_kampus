@@ -1,0 +1,165 @@
+﻿{{template "header" .}}
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-boxes"></i> Total Barang</h5>
+                        <h3>{{ len .assets }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-users"></i> Total Users</h5>
+                        <h3>{{ len .users }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-clock"></i> Peminjaman Aktif</h5>
+                        <h3>{{ len .loans }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-exclamation-triangle"></i> Terlambat</h5>
+                        <h3>0</h3> <!-- This would need to be calculated -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <a href="/admin/manajemen-stok" class="btn btn-primary w-100 mb-2">
+                                    <i class="fas fa-boxes"></i> Kelola Stok
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/admin/barang/tambah" class="btn btn-success w-100 mb-2">
+                                    <i class="fas fa-plus"></i> Tambah Barang
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/admin/approval" class="btn btn-warning w-100 mb-2">
+                                    <i class="fas fa-check"></i> Approval
+                                </a>
+                            </div>
+                            <div class="col-md-3">
+                                <a href="/admin/users" class="btn btn-info w-100 mb-2">
+                                    <i class="fas fa-users"></i> Kelola Users
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-clock"></i> Peminjaman Terbaru</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Barang</th>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ range slice .loans 0 5 }}
+                                    <tr>
+                                        <td>{{ if .User }}{{ .User.Username }}{{ else }}N/A{{ end }}</td>
+                                        <td>{{ if .Asset }}{{ .Asset.Name }}{{ else }}N/A{{ end }}</td>
+                                        <td>{{ .BorrowDate.Format "02/01" }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ if eq .Status "dipinjam" }}primary{{ else if eq .Status "kembali" }}success{{ else }}danger{{ end }}">
+                                                {{ .Status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {{ else }}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Belum ada peminjaman</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-boxes"></i> Status Stok Barang</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Barang</th>
+                                        <th>Kategori</th>
+                                        <th>Stok</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ range slice .assets 0 5 }}
+                                    <tr>
+                                        <td>{{ .Name }}</td>
+                                        <td>{{ .Category }}</td>
+                                        <td>{{ .Available }}/{{ .TotalStock }}</td>
+                                        <td>
+                                            {{ if gt .Available 0 }}
+                                                <span class="badge bg-success">Tersedia</span>
+                                            {{ else }}
+                                                <span class="badge bg-danger">Habis</span>
+                                            {{ end }}
+                                        </td>
+                                    </tr>
+                                    {{ else }}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted">Belum ada barang</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{template "footer" .}}

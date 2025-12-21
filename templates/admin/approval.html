@@ -1,0 +1,112 @@
+{{template "header" .}}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="fas fa-check-circle"></i> Persetujuan Peminjaman & Pengembalian</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Mahasiswa</th>
+                                <th>Barang</th>
+                                <th>Tanggal Pinjam</th>
+                                <th>Tanggal Kembali</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loansTable">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadLoans() {
+    try {
+        const response = await fetch('/admin/loans', {
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        });
+
+        const result = await response.json();
+        const loans = result.data;
+
+        const tbody = document.getElementById('loansTable');
+        tbody.innerHTML = '';
+
+        loans.forEach(loan => {
+            const row = `
+                <tr>
+                    <td>${loan.ID}</td>
+                    <td>${loan.User ? loan.User.Username : 'N/A'}</td>
+                    <td>${loan.Asset ? loan.Asset.Name : 'N/A'}</td>
+                    <td>${new Date(loan.BorrowDate).toLocaleDateString('id-ID')}</td>
+                    <td>${loan.ActualReturn ? new Date(loan.ActualReturn).toLocaleDateString('id-ID') : 'Belum dikembalikan'}</td>
+                    <td>
+                        <span class="badge bg-${getStatusColor(loan.Status)}">${loan.Status}</span>
+                    </td>
+                    <td>
+                        ${loan.Status === 'dipinjam' ? `
+                            <button class="btn btn-sm btn-success" onclick="returnAsset(${loan.ID})">
+                                <i class="fas fa-undo"></i> Kembalikan
+                            </button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    } catch (error) {
+        console.error('Error loading loans:', error);
+    }
+}
+
+function getStatusColor(status) {
+    switch(status) {
+        case 'dipinjam': return 'primary';
+        case 'kembali': return 'success';
+        case 'terlambat': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+async function returnAsset(loanId) {
+    if (!confirm('Apakah barang ini sudah dikembalikan?')) return;
+
+    try {
+        const response = await fetch(`/api/return/${loanId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('token')
+            }
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert(result.message);
+            loadLoans();
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Terjadi kesalahan: ' + error.message);
+    }
+}
+
+// Load data saat halaman dimuat
+document.addEventListener('DOMContentLoaded', loadLoans);
+</script>
+
+{{template "footer" .}}
